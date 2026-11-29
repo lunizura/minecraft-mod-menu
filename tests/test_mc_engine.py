@@ -516,7 +516,7 @@ class TestRealSaves(unittest.TestCase):
     """Test reading and editing actual real user saves in an isolated sandbox copy."""
 
     def test_real_izu_lyn_copy(self):
-        real_src = r"C:\Users\asus\AppData\Roaming\.minecraft\saves\Izu             Lyn"
+        real_src = os.path.join(os.path.expanduser("~"), "AppData", "Roaming", ".minecraft", "saves", "example-world")
         if not os.path.isdir(real_src):
             self.skipTest("Real Izu Lyn save not present on disk")
 

@@ -737,15 +737,28 @@ class NBTFile:
         compressed = False
         decompressed_bytes = raw_bytes
 
+        # Cap decompressed size so a crafted world file (zip-bomb NBT)
+        # cannot OOM the tool (audit B-L8). Real level.dat/playerdata is
+        # far below this; region chunks are smaller still.
+        MAX_DECOMPRESSED = 256 * 1024 * 1024
+
+        def _capped(data: bytes, wbits: int) -> bytes:
+            out = zlib.decompressobj(wbits).decompress(data, MAX_DECOMPRESSED + 1)
+            if len(out) > MAX_DECOMPRESSED:
+                raise ValueError("NBT decompressed size exceeds 256 MiB cap")
+            return out
+
         # Check for Gzip compression (magic bytes 0x1f, 0x8b)
         if len(raw_bytes) >= 2 and raw_bytes[:2] == b"\x1f\x8b":
             compressed = True
-            decompressed_bytes = gzip.decompress(raw_bytes)
+            decompressed_bytes = _capped(raw_bytes, 31)
         # Check for zlib (0x78)
         elif len(raw_bytes) >= 2 and raw_bytes[0] == 0x78 and raw_bytes[1] in (0x01, 0x5E, 0x9C, 0xDA):
             try:
-                decompressed_bytes = zlib.decompress(raw_bytes)
+                decompressed_bytes = _capped(raw_bytes, zlib.MAX_WBITS)
                 compressed = True
+            except ValueError:
+                raise
             except Exception:
                 decompressed_bytes = raw_bytes
 

@@ -1,8 +1,10 @@
+# Create a Desktop shortcut for Minecraft Mod Menu (paths derived, not hardcoded).
+$Desktop = [Environment]::GetFolderPath('Desktop')
+$Proj = $PSScriptRoot
 $WshShell = New-Object -ComObject WScript.Shell
-$Shortcut = $WshShell.CreateShortcut("C:\Users\asus\Desktop\Minecraft Mod Menu.lnk")
-$Shortcut.TargetPath = "C:\Users\asus\Desktop\Minecraft_Mod_Menu.exe"
-$Shortcut.WorkingDirectory = "C:\Users\asus\.gemini\antigravity\scratch\mc-mod-menu"
-$Shortcut.Description = "Minecraft All-in-One Mod Menu and World Editor"
-$Shortcut.IconLocation = "C:\Users\asus\.gemini\antigravity\scratch\mc-mod-menu\assets\icon.ico,0"
+$Shortcut = $WshShell.CreateShortcut((Join-Path $Desktop "Minecraft Mod Menu.lnk"))
+$Shortcut.TargetPath = Join-Path $Desktop "Minecraft_Mod_Menu.exe"
+$Shortcut.WorkingDirectory = $Proj
+$Shortcut.IconLocation = (Join-Path $Proj "assets\icon.ico") + ",0"
 $Shortcut.Save()
-Write-Host "Shortcut created successfully at C:\Users\asus\Desktop\Minecraft Mod Menu.lnk"
+Write-Host "Shortcut created successfully on the Desktop."
