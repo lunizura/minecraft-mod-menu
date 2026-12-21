@@ -10,38 +10,49 @@ permissions:
   contents: read
 
 jobs:
-  lint:
-    name: Lint (Ruff)
+  check-core:
+    name: Format, Clippy & Test (Ubuntu)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
+
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          args: "check --select E4,E7,E9,F"
+          components: rustfmt, clippy
 
-  test:
-    name: Unit Tests (Python 3.10)
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check Formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (mc-core & mc-cli)
+        run: cargo clippy -p mc-core -p mc-cli --all-targets -- -D warnings
+
+      - name: Test (mc-core & mc-cli)
+        run: cargo test -p mc-core -p mc-cli
+
+  build-windows:
+    name: Clippy, Test & Release Package (Windows)
     runs-on: windows-latest
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      - name: Set up Python 3.10
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: "3.10"
-          cache: "pip"
+          components: rustfmt, clippy
 
-      - name: Install Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+      - uses: Swatinem/rust-cache@v2
 
-      - name: Run Test Suite
-        run: |
-          python -m unittest discover tests -v
+      - name: Clippy (workspace)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test (workspace)
+        run: cargo test --workspace
+
+      - name: Package Release & Installer
+        shell: pwsh
+        run: .\scripts\build-release.ps1

@@ -1,3 +1,0 @@
-customtkinter>=6.0.0,<7
-darkdetect>=0.8.0,<1
-pyinstaller>=6.0.0,<7

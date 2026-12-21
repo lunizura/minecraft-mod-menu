@@ -1,33 +1,15 @@
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[cod]
-*$py.class
+# Rust build & release artifacts
+/target
+/dist
+/crates/mc-installer/payload
 
-# PyInstaller / Build outputs
-build/
-dist/
-*.spec
-
-# Backups generated during test or live runs
+# Temporary / backup files
+*.tmp
+*.bak
 .mc_mod_backups/
 
-# Virtual Environments
-venv/
-.venv/
-env/
-
-# IDE / Editor config
+# OS & editor files
+.DS_Store
+Thumbs.db
 .vscode/
 .idea/
-*.suo
-*.user
-
-# Binaries
-*.exe
-
-# Secrets / local env (audit L: prevent accidental commit)
-.env
-.env.*
-!.env.example
-*.pem
-*.key
